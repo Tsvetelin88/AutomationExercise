@@ -1,22 +1,34 @@
 ﻿using NUnit.Framework;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
-using WebDriverManager;
-using WebDriverManager.DriverConfigs.Impl;
+using AutomationExercise.Tests.Drivers;
+using AutomationExercise.Tests.Pages;
 
-[TestFixture]
-public class SmokeTests
+namespace AutomationExercise.Tests
 {
-    [Test]
-    public void HomePageShouldLoad()
+    [TestFixture]
+    public class SmokeTests : DriverFactory
     {
-        new DriverManager().SetUpDriver(new ChromeConfig());
+        private HomePage homePage;
 
-        IWebDriver driver = new ChromeDriver();
-        driver.Navigate().GoToUrl("https://automationexercise.com");
+        [SetUp]
+        public void SetUp()
+        {
+            InitDriver();
+            homePage = new HomePage(Driver);
+        }
 
-        Assert.That(driver.Title, Does.Contain("Automation"));
+        [Test]
+        public void HomePageShouldLoad()
+        {
+            homePage.Open();
 
-        driver.Quit();
+            Assert.That(homePage.GetTitle(), Does.Contain("Automation"));
+            Assert.That(homePage.IsPageLoaded(), Is.True);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            QuitDriver();
+        }
     }
 }
